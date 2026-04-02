@@ -1,0 +1,95 @@
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  SafeAreaView,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "../../context/AuthContext";
+import { COLORS, SIZES } from "../../config/theme";
+
+export default function CustomerProfileScreen({ navigation }) {
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    Alert.alert("Logout", "Are you sure you want to log out?", [
+      { text: "Cancel" },
+      { text: "Logout", style: "destructive", onPress: logout },
+    ]);
+  };
+
+  const menuItems = [
+    { icon: "wallet-outline", label: "Wallet", onPress: () => navigation.navigate("Wallet") },
+    { icon: "receipt-outline", label: "Payment History", onPress: () => navigation.navigate("Wallet") },
+    { icon: "notifications-outline", label: "Notifications", onPress: () => {} },
+    { icon: "help-circle-outline", label: "Help & Support", onPress: () => {} },
+  ];
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {user?.fullName?.charAt(0)?.toUpperCase() || "U"}
+          </Text>
+        </View>
+        <Text style={styles.name}>{user?.fullName || "Customer"}</Text>
+        <Text style={styles.email}>{user?.email}</Text>
+        <Text style={styles.uni}>{user?.university}</Text>
+      </View>
+
+      <View style={styles.menu}>
+        {menuItems.map((item, i) => (
+          <TouchableOpacity key={i} style={styles.menuItem} onPress={item.onPress}>
+            <Ionicons name={item.icon} size={22} color={COLORS.textPrimary} />
+            <Text style={styles.menuLabel}>{item.label}</Text>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.gray} />
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+        <Ionicons name="log-out-outline" size={22} color={COLORS.danger} />
+        <Text style={styles.logoutText}>Log Out</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: COLORS.background },
+  header: { alignItems: "center", paddingVertical: SIZES.xl, backgroundColor: COLORS.white },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { fontSize: 28, fontWeight: "700", color: COLORS.white },
+  name: { fontSize: 20, fontWeight: "700", color: COLORS.textPrimary, marginTop: SIZES.sm },
+  email: { fontSize: 14, color: COLORS.textSecondary },
+  uni: { fontSize: 13, color: COLORS.primary, fontWeight: "500", marginTop: 2 },
+  menu: { backgroundColor: COLORS.white, marginTop: SIZES.md, paddingHorizontal: SIZES.md },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.lightGray,
+  },
+  menuLabel: { flex: 1, fontSize: 15, color: COLORS.textPrimary, marginLeft: SIZES.md },
+  logoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: SIZES.xl,
+    paddingVertical: 16,
+    gap: SIZES.sm,
+  },
+  logoutText: { fontSize: 16, fontWeight: "600", color: COLORS.danger },
+});

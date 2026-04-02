@@ -1,20 +1,41 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from "react";
+import { StatusBar } from "expo-status-bar";
+import { NavigationContainer } from "@react-navigation/native";
+import { AuthProvider, useAuth } from "./src/context/AuthContext";
+import { CartProvider } from "./src/context/CartContext";
+import {
+  AuthNavigator,
+  CustomerNavigator,
+  VendorNavigator,
+  RiderNavigator,
+} from "./src/navigation/AppNavigator";
+import LoadingScreen from "./src/components/LoadingScreen";
 
-export default function App() {
+function RootNavigator() {
+  const { user, role, loading } = useAuth();
+
+  if (loading) return <LoadingScreen />;
+
+  if (!user) return <AuthNavigator />;
+
+  if (role === "vendor") return <VendorNavigator />;
+  if (role === "rider") return <RiderNavigator />;
+
+  // Default: customer
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <CartProvider>
+      <CustomerNavigator />
+    </CartProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <AuthProvider>
+      <NavigationContainer>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </NavigationContainer>
+    </AuthProvider>
+  );
+}
